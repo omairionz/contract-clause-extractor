@@ -1,5 +1,5 @@
 contract-clause-extractor/
-├── input/                              you put documents here
+├── input/ (✅ done)                    you put documents here
 │   ├── abmc/
 │   │   ├── solicitation.pdf
 │   │   └── pws.pdf
@@ -17,9 +17,9 @@ contract-clause-extractor/
 │       ├── clauses.md
 │       └── clauses.xlsx  
 │
-├── clause_extractor/               the tool itself
-│   ├── __init__.py                 Tier 1A (empty file)
-│   ├── pdf_text.py                 Tier 1A
+├── src/                            the tool itself
+│   ├── __init__.py (✅ done)      Tier 1A (empty file)
+│   ├── pdf_text.py (✅ done)      Tier 1A
 │   ├── patterns.py                 Tier 1B
 │   ├── models.py                   Tier 1B
 │   ├── extract.py                  Tier 1C
@@ -32,7 +32,7 @@ contract-clause-extractor/
 │   └── risk.py                     Tier 3
 │
 ├── tests/                          does each piece work?
-│   ├── test_pdf_text.py            Tier 1A
+│   ├── test_pdf_text.py (✅ done) Tier 1A
 │   ├── test_patterns.py            Tier 1B
 │   ├── test_extract.py             Tier 1C
 │   └── test_flowdown.py            Tier 3
@@ -47,5 +47,4 @@ contract-clause-extractor/
 │   ├── high_impact_clauses.yaml    Tier 3
 │   └── summarize_clause.md         Tier 3 (your prompt)
 │
-└── app/
-    └── streamlit_app.py            Tier 4
+└── streamlit_app.py                Tier 4

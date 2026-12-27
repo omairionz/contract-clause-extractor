@@ -77,12 +77,3 @@ def rejoin_clause_numbers(text: str):
     # \1\2\3 puts the three pieces back together with nothing between them
     return re.sub(pattern, r"\1\2\3", text)
 
-# ADDED: temporary check. Runs only when you run this file directly.
-# Delete it later
-if __name__ == "__main__":
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    data_path = os.path.join(project_root, "input", "abmc")
-    for page in load_documents(data_path):
-        if "pws" in page["file_name"].lower() and page["page"] in (17, 18):
-            print(f"\n===== {page['file_name']}, page {page['page']} =====")
-            print(page["page_content"])
