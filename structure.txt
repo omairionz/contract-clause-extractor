@@ -1,0 +1,51 @@
+contract-clause-extractor/
+├── input/                              you put documents here
+│   ├── abmc/
+│   │   ├── solicitation.pdf
+│   │   └── pws.pdf
+│   └── deployment-solutions/
+│       ├── solicitation.pdf
+│       └── pws.pdf
+│
+├── output/                             the tool puts results here
+│   ├── abmc/
+│   │   ├── clauses.csv
+│   │   ├── clauses.md
+│   │   └── clauses.xlsx                added in Tier 3
+│   └── deployment-solutions/
+│       ├── clauses.csv
+│       ├── clauses.md
+│       └── clauses.xlsx  
+│
+├── clause_extractor/               the tool itself
+│   ├── __init__.py                 Tier 1A (empty file)
+│   ├── pdf_text.py                 Tier 1A
+│   ├── patterns.py                 Tier 1B
+│   ├── models.py                   Tier 1B
+│   ├── extract.py                  Tier 1C
+│   ├── export.py                   Tier 1C, Excel added in Tier 3
+│   ├── cli.py                      Tier 1C
+│   ├── fetch.py                    Tier 2
+│   ├── cache.py                    Tier 2
+│   ├── summarize.py                Tier 3
+│   ├── flowdown.py                 Tier 3
+│   └── risk.py                     Tier 3
+│
+├── tests/                          does each piece work?
+│   ├── test_pdf_text.py            Tier 1A
+│   ├── test_patterns.py            Tier 1B
+│   ├── test_extract.py             Tier 1C
+│   └── test_flowdown.py            Tier 3
+│
+├── eval/                           how accurate is the whole tool?
+│   ├── ground_truth/               Tier 1C (your answer keys)
+│   └── score.py                    Tier 1C
+│
+├── cache/                          Tier 2 (made by the tool)
+│
+├── config/                         the parts you write by hand
+│   ├── high_impact_clauses.yaml    Tier 3
+│   └── summarize_clause.md         Tier 3 (your prompt)
+│
+└── app/
+    └── streamlit_app.py            Tier 4
