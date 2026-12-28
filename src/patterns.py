@@ -8,6 +8,9 @@
 # Every list_ function takes the same page text and returns a list in the same order,
 # with one item per clause number. None means "not found".
 
+# patterns.py reads whats printed from each page
+# extract.py does so for all pages and decides what it means
+
 import re
 
 # \b          start of a number, so 552.204 is not mistaken for 52.204

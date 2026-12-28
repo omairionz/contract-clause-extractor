@@ -6,7 +6,6 @@ from typing import Literal
 
 
 class ClauseReference(BaseModel):
-
     model_config = ConfigDict(extra="forbid")
 
     # REQUIRED
@@ -18,5 +17,17 @@ class ClauseReference(BaseModel):
     title: str | None = None
     date: str | None = None
     alternate_or_deviation: str | None = None
-
     status: Literal["Included", "Mentioned", "Check"] = "Check"
+
+# One clause version across the whole solicitation, after repeats are merged
+class MergedClause(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    number: str
+    title: str | None
+    date: str | None
+    alternate_or_deviation: str | None
+    status: Literal["Included", "Mentioned", "Check"]
+
+    listed_in: list[str]     # places it was labeled Included or Check
+    mentioned_in: list[str]  # places it was only mentioned
