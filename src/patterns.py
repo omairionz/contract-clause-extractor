@@ -101,6 +101,24 @@ def list_clause_titles(text: str):
     return titles
 
 
+def list_clause_prefixes(text: str):
+    prefixes = []
+
+    for match in re.finditer(CLAUSE_NUMBER_PATTERN, text):
+        # rfind searches backwards for the last line break before this number.
+        # Adding 1 moves to the first character of the line.
+        line_start = text.rfind("\n", 0, match.start()) + 1
+        prefix = text[line_start:match.start()].strip()
+
+        # Some solicitations print the number twice: "52.202-1 52.202-1 Definitions"
+        if prefix == match.group():
+            prefix = ""
+
+        prefixes.append(prefix)
+
+    return prefixes
+
+
 def build_clause_table(text: str):
     rows = []
 

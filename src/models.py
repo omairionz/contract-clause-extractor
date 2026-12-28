@@ -2,6 +2,7 @@
 # Defines what one clause record must contain
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 
 
 class ClauseReference(BaseModel):
@@ -17,3 +18,5 @@ class ClauseReference(BaseModel):
     title: str | None = None
     date: str | None = None
     alternate_or_deviation: str | None = None
+
+    status: Literal["Included", "Mentioned", "Check"] = "Check"
