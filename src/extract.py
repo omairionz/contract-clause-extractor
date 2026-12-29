@@ -1,8 +1,8 @@
 # extract.py
 
-# Decide what clauses are included vs. mentioned
+# Decide what clauses are Applies vs. Only Reference
 # Finds every clause on every page and returns one labeled record for each
-# Decides which clauses are included, then merges repeats.
+# Decides which clauses are Applies, then merges repeats.
 
 # patterns.py reads whats printed from each page
 # extract.py does so for all pages and decides what it means
@@ -20,21 +20,21 @@ SELECTED_PATTERN = r"[\[_\s]*[Xx☒☑✓✔][\]_\s]"
 LIST_NUMBER_PATTERN = r"\(\d+\)"
 
 
-# Decides whether a clause in included in the solicitation or only mentioned
+# Decides whether a clause in Applies in the solicitation or only Only Reference
 def label_clause(prefix: str, date: str | None):
     if date is None:
-        return "Mentioned"
+        return "Only Reference"
 
     if prefix == "":
-        return "Included"
+        return "Applies"
 
     if re.match(SELECTED_PATTERN, prefix + " "):
-        return "Included"
+        return "Applies"
 
     if re.fullmatch(LIST_NUMBER_PATTERN, prefix):
-        return "Check"
+        return "Double-Check"
 
-    return "Mentioned"
+    return "Only Reference"
 
 
 # Finds every clause on every page and returns one labeled record for each
@@ -78,13 +78,13 @@ def list_locations(clauses: list[ClauseReference]):
 
 # Merges repeats, so each clause version becomes one row
 def merge_clauses(clauses: list[ClauseReference]):
-    listed = {}    # Included or Check, grouped by number + date + alternate/deviation
-    mentions = {}  # Mentioned, grouped by number only, because mentions rarely give a version
+    listed = {}    # Applies or Double-Check, grouped by number + date + alternate/deviation
+    mentions = {}  # Only Reference, grouped by number only, because mentions rarely give a version
 
     # Step 1: sort every record into a group.
     # setdefault gets the group's list, or starts an empty one if the group is new.
     for clause in clauses:
-        if clause.status == "Mentioned":
+        if clause.status == "Only Reference":
             mentions.setdefault(clause.number, []).append(clause)
         else:
             version = (clause.number, clause.date, clause.alternate_or_deviation)
@@ -97,21 +97,21 @@ def merge_clauses(clauses: list[ClauseReference]):
         listed_in = list_locations(group)
         mentioned_in = list_locations(mentions.get(number, []))
 
-        # One clear "Included" settles it. Otherwise a person still needs to check.
-        is_included = any(clause.status == "Included" for clause in group)
+        # One clear "Applies" settles it. Otherwise a person still needs to check.
+        is_Applies = any(clause.status == "Applies" for clause in group)
 
         merged.append(MergedClause(
             number=number,
             title=first_known([clause.title for clause in group]),
             date=date,
             alternate_or_deviation=alternate,
-            status="Included" if is_included else "Check",
+            status="Applies" if is_Applies else "Double-Check",
             listed_in=listed_in,
             # Skip pages where it's already listed
             mentioned_in=[place for place in mentioned_in if place not in listed_in],
         ))
 
-    # Step 3: make one row for each clause that is never listed, only mentioned
+    # Step 3: make one row for each clause that is never listed, only Only Reference
     listed_numbers = {number for number, date, alternate in listed}
 
     for number, group in mentions.items():
@@ -121,7 +121,7 @@ def merge_clauses(clauses: list[ClauseReference]):
                 title=first_known([clause.title for clause in group]),
                 date=first_known([clause.date for clause in group]),
                 alternate_or_deviation=None,
-                status="Mentioned",
+                status="Only Reference",
                 listed_in=[],
                 mentioned_in=list_locations(group),
             ))
