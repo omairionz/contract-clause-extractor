@@ -9,12 +9,11 @@ import os
 from src.models import MergedClause
 
 # The order the statuses appear in. Double-Check comes first, because a person has to act on it.
-STATUS_ORDER = ["Double-Checkk", "Applies", "Only Referenced"]
+STATUS_ORDER = ["Double-Check", "Applies", "Only Referenced"]
 
-DISCLAIMER = "Decision support only, not legal advice. Double-Check every clause against the solicitation."
+DISCLAIMER = "Decision support only, not legal advice. Verify every clause against the solicitation."
 
 # Returns the value used to sort a clause: status first, then number
-
 # Example: "52.204-21" becomes [52, 204, 21], so 52.204-9 comes before 52.204-21
 def sort_key(clause: MergedClause):
     number_parts = [int(part) for part in clause.number.replace("-", ".").split(".")]

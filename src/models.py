@@ -17,7 +17,7 @@ class ClauseReference(BaseModel):
     title: str | None = None
     date: str | None = None
     alternate_or_deviation: str | None = None
-    status: Literal["Applies", "Only Reference", "Double-Check"] = "Double-Check"
+    status: Literal["Applies", "Only Referenced", "Double-Check"] = "Double-Check"
 
 # One clause version across the whole solicitation, after repeats are merged
 class MergedClause(BaseModel):
@@ -27,7 +27,7 @@ class MergedClause(BaseModel):
     title: str | None
     date: str | None
     alternate_or_deviation: str | None
-    status: Literal["Applies", "Only Reference", "Double-Check"]
+    status: Literal["Applies", "Only Referenced", "Double-Check"]
 
     listed_in: list[str]     # places it was labeled Applies or Double-Check
     mentioned_in: list[str]  # places it was only mentioned
