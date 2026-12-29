@@ -6,32 +6,32 @@ from src.models import ClauseReference
 
 
 # A number at the start of a line, with a date, is a real entry
-def test_list_entry_is_Applies():
+def test_list_entry_applies():
     assert label_clause("", "Jun 2020") == "Applies"
 
 
 # No date means the clause is only mentioned
 def test_no_date_is_mentioned():
-    assert label_clause("", None) == "Mentioned"
-    assert label_clause("in accordance with DFARS clause", None) == "Mentioned"
+    assert label_clause("", None) == "Only Referenced"
+    assert label_clause("in accordance with DFARS clause", None) == "Only Referenced"
 
 
-# In a checklist, only marked clauses are Applies
+# In a checklist, only marked clauses apply
 def test_checklist_marks():
     assert label_clause("X (9)", "Oct 2018") == "Applies"
     assert label_clause("__X__ (9)", "Oct 2018") == "Applies"
     assert label_clause("[X] (9)", "Oct 2018") == "Applies"
-    assert label_clause("_________ (4)", "Jun 2020") == "Mentioned"
+    assert label_clause("_________ (4)", "Jun 2020") == "Only Referenced"
 
 
 # "(x)" is the Roman numeral for ten, not a checked box
 def test_roman_numeral_is_not_a_checkmark():
-    assert label_clause("(x)", "Jun 2020") == "Mentioned"
+    assert label_clause("(x)", "Jun 2020") == "Only Referenced"
 
 
 # A numbered item with no visible checkbox needs a person to look
 def test_plain_list_number_is_check():
-    assert label_clause("(3)", "Nov 2021") == "Check"
+    assert label_clause("(3)", "Nov 2021") == "Double-Check"
 
 
 # A whole page goes in, and complete labeled records come out
@@ -49,10 +49,10 @@ def test_find_clauses():
     result = [(clause.number, clause.status) for clause in find_clauses(pages)]
 
     assert result == [
-        ("52.202-1", "Mentioned"),  # the first copy has no date after it
+        ("52.202-1", "Only Referenced"),  # the first copy has no date after it
         ("52.202-1", "Applies"),   # the second copy does
         ("52.209-9", "Applies"),
-        ("52.204-7", "Mentioned"),
+        ("52.204-7", "Only Referenced"),
     ]
 
 
@@ -73,7 +73,7 @@ def test_repeats_become_one_row():
     result = merge_clauses([
         make_clause(8, "Applies"),
         make_clause(11, "Applies"),
-        make_clause(17, "Mentioned", date=None),
+        make_clause(17, "Only Referenced", date=None),
     ])
 
     assert len(result) == 1
@@ -82,9 +82,9 @@ def test_repeats_become_one_row():
     assert result[0].mentioned_in == ["fake.pdf p. 17"]
 
 
-# A clear Applies settles a Check for the same version
+# A clear Applies settles a Double-Check for the same version
 def test_applies_beats_check():
-    result = merge_clauses([make_clause(11, "Check"), make_clause(8, "Applies")])
+    result = merge_clauses([make_clause(11, "Double-Check"), make_clause(8, "Applies")])
     assert [clause.status for clause in result] == ["Applies"]
 
 
@@ -97,9 +97,9 @@ def test_versions_stay_separate():
     assert [clause.alternate_or_deviation for clause in result] == [None, "Alternate I"]
 
 
-# A clause that is never listed stays Mentioned
+# A clause that is never listed stays Only Referenced
 def test_mentioned_only():
-    result = merge_clauses([make_clause(12, "Mentioned"), make_clause(17, "Mentioned")])
+    result = merge_clauses([make_clause(12, "Only Referenced"), make_clause(17, "Only Referenced")])
     assert len(result) == 1
-    assert result[0].status == "Mentioned"
+    assert result[0].status == "Only Referenced"
     assert result[0].listed_in == []

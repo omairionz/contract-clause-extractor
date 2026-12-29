@@ -1,7 +1,6 @@
 # test_patterns.py
-# Confirms whether test_patterns.py returns the correct output
+# Confirms whether patterns.py returns the correct output
 
-from src.patterns import list_clause_numbers
 
 from src.patterns import (
     build_clause_table,

@@ -8,7 +8,7 @@ from src.models import MergedClause
 
 
 # Helper: builds a quick merged clause so each test only shows what matters
-def make_merged(number, status="Included", title="A Title"):
+def make_merged(number, status="Applies", title="A Title"):
     return MergedClause(
         number=number,
         title=title,
@@ -20,14 +20,14 @@ def make_merged(number, status="Included", title="A Title"):
     )
 
 
-# Check comes first, then clause numbers in counting order, with FAR before DFARS
+# Double-Check comes first, then clause numbers in counting order, with FAR before DFARS
 def test_rows_are_sorted():
     rows = build_rows([
-        make_merged("52.202-1", status="Mentioned"),
+        make_merged("52.202-1", status="Only Referenced"),
         make_merged("252.204-7012"),
         make_merged("52.204-21"),
         make_merged("52.204-9"),
-        make_merged("52.233-3", status="Check"),
+        make_merged("52.233-3", status="Double-Check"),
     ])
     assert [row["Clause"] for row in rows] == [
         "52.233-3", "52.204-9", "52.204-21", "252.204-7012", "52.202-1",
