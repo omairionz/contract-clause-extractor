@@ -6,8 +6,8 @@ from src.models import ClauseReference
 
 
 # A number at the start of a line, with a date, is a real entry
-def test_list_entry_is_included():
-    assert label_clause("", "Jun 2020") == "Included"
+def test_list_entry_is_Applies():
+    assert label_clause("", "Jun 2020") == "Applies"
 
 
 # No date means the clause is only mentioned
@@ -16,11 +16,11 @@ def test_no_date_is_mentioned():
     assert label_clause("in accordance with DFARS clause", None) == "Mentioned"
 
 
-# In a checklist, only marked clauses are included
+# In a checklist, only marked clauses are Applies
 def test_checklist_marks():
-    assert label_clause("X (9)", "Oct 2018") == "Included"
-    assert label_clause("__X__ (9)", "Oct 2018") == "Included"
-    assert label_clause("[X] (9)", "Oct 2018") == "Included"
+    assert label_clause("X (9)", "Oct 2018") == "Applies"
+    assert label_clause("__X__ (9)", "Oct 2018") == "Applies"
+    assert label_clause("[X] (9)", "Oct 2018") == "Applies"
     assert label_clause("_________ (4)", "Jun 2020") == "Mentioned"
 
 
@@ -50,8 +50,8 @@ def test_find_clauses():
 
     assert result == [
         ("52.202-1", "Mentioned"),  # the first copy has no date after it
-        ("52.202-1", "Included"),   # the second copy does
-        ("52.209-9", "Included"),
+        ("52.202-1", "Applies"),   # the second copy does
+        ("52.209-9", "Applies"),
         ("52.204-7", "Mentioned"),
     ]
 
@@ -71,28 +71,28 @@ def make_clause(page, status, number="52.204-25", date="Nov 2021", alternate=Non
 # The same clause listed twice and mentioned once becomes one row
 def test_repeats_become_one_row():
     result = merge_clauses([
-        make_clause(8, "Included"),
-        make_clause(11, "Included"),
+        make_clause(8, "Applies"),
+        make_clause(11, "Applies"),
         make_clause(17, "Mentioned", date=None),
     ])
 
     assert len(result) == 1
-    assert result[0].status == "Included"
+    assert result[0].status == "Applies"
     assert result[0].listed_in == ["fake.pdf p. 8", "fake.pdf p. 11"]
     assert result[0].mentioned_in == ["fake.pdf p. 17"]
 
 
-# A clear Included settles a Check for the same version
-def test_included_beats_check():
-    result = merge_clauses([make_clause(11, "Check"), make_clause(8, "Included")])
-    assert [clause.status for clause in result] == ["Included"]
+# A clear Applies settles a Check for the same version
+def test_applies_beats_check():
+    result = merge_clauses([make_clause(11, "Check"), make_clause(8, "Applies")])
+    assert [clause.status for clause in result] == ["Applies"]
 
 
 # The basic clause and its alternate are different versions, so both stay
 def test_versions_stay_separate():
     result = merge_clauses([
-        make_clause(27, "Included"),
-        make_clause(27, "Included", alternate="Alternate I"),
+        make_clause(27, "Applies"),
+        make_clause(27, "Applies", alternate="Alternate I"),
     ])
     assert [clause.alternate_or_deviation for clause in result] == [None, "Alternate I"]
 
