@@ -8,26 +8,28 @@
 # Every list_ function takes the same page text and returns a list in the same order,
 # with one item per clause number. None means "not found".
 
-# patterns.py reads whats printed from each page
+# patterns.py reads what's printed from each page
 # extract.py does so for all pages and decides what it means
 
 import re
 
-# \b          start of a number, so 552.204 is not mistaken for 52.204
-# (?:252|52)  either 252 (DFARS) or 52 (FAR)
-# \.          a real period (a plain . would match any character)
+# \b          start of a number
+# \d{0,2}     zero, one, or two digits: none for FAR, "2" for DFARS, "3" for HHS, "18" for NASA
+# 52\.        52 and a real period (a plain . would match any character)
 # 2\d\d       a 2 and two more digits, like "204"
 # -           a hyphen
 # \d+         one or more digits, like "21" or "7012"
-CLAUSE_NUMBER_PATTERN = r"\b(?:252|52)\.2\d\d-\d+"
+CLAUSE_NUMBER_PATTERN = r"\b\d{0,2}52\.2\d\d-\d+"
 
 # A month, an optional space, then a 4-digit year: "Jun 2020", "JUN 2020", "Oct2014"
 # The two pairs of parentheses save the month and the year separately
 DATE_PATTERN = r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\s*(\d{4})\b"
 
-# "Alternate I", or "Deviation" with or without a number like 2026-O0036
-ALTERNATE_OR_DEVIATION_PATTERN = r"\b(Alternate) ([IVXA]+)\b|\b(Deviation)(?: (\d{4}-O\d{4}))?"
+# "Alternate I" or "Alt I", or "Deviation" with or without a number like 2026-O0036
+ALTERNATE_OR_DEVIATION_PATTERN = r"\b(Alternate|Alt) ([IVXA]+)\b|\b(Deviation)\b(?: (\d{4}-O\d{4}))?"
 
+# A second line that ends with "DEVIATION)" or starts with "Alt I"
+WRAPPED_LABEL_PATTERN = r"DEVIATION\)$|^Alt [IVX]+\b"
 
 def split_clause_text(text: str):
     matches = list(re.finditer(CLAUSE_NUMBER_PATTERN, text))
@@ -66,10 +68,16 @@ def list_clause_alternates_or_deviations(text: str):
     results = []
 
     for piece in split_clause_text(text):
-        first_line = piece.split("\n")[0]  # later lines often belong to another clause
+        lines = piece.split("\n")
+        label_text = lines[0]  # later lines often belong to another clause
         found = []
 
-        for match in re.finditer(ALTERNATE_OR_DEVIATION_PATTERN, first_line, re.IGNORECASE):
+        # In a table, the label can wrap onto the second line. Only trust that line
+        # when it ends with "DEVIATION)" or starts with "Alt I".
+        if len(lines) > 1 and re.search(WRAPPED_LABEL_PATTERN, lines[1], re.IGNORECASE):
+            label_text = label_text + " " + lines[1]
+
+        for match in re.finditer(ALTERNATE_OR_DEVIATION_PATTERN, label_text, re.IGNORECASE):
             if match.group(1):
                 label = f"Alternate {match.group(2).upper()}"
             elif match.group(4):
@@ -116,6 +124,13 @@ def list_clause_prefixes(text: str):
         # Some solicitations print the number twice: "52.202-1 52.202-1 Definitions"
         if prefix == match.group():
             prefix = ""
+
+        # When a table row is tall, its checkbox can land at the start of the next line.
+        # If that line has its own clause number, the box belongs to that clause instead.
+        if prefix == "":
+            next_line = (text[match.end():].split("\n") + [""])[1]
+            if next_line[:1] in ("☐", "☒", "☑") and not re.search(CLAUSE_NUMBER_PATTERN, next_line):
+                prefix = next_line[0]
 
         prefixes.append(prefix)
 

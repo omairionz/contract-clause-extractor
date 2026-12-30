@@ -1,7 +1,7 @@
 # extract.py
 
 # Finds every clause on every page and returns one labeled record for each
-# Decides which clauses are apply, then merges repeats.
+# Decides which clauses apply, then merges repeats.
 
 # patterns.py reads what's printed from each page
 # extract.py does so for all pages and decides what it means

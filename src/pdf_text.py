@@ -72,7 +72,8 @@ def rejoin_clause_numbers(text: str):
     # (2\d\d-)      piece 2: a 2, two more digits, and a hyphen, like "204-"
     # \s*           any spaces or line breaks again
     # (\d+)         piece 3: the last digits, like "7012"
-    pattern = r"\b(252\.|52\.)\s*(2\d\d-)\s*(\d+)"
+    # (\d{0,2}52\.)  piece 1: "52.", "252.", "352." and so on
+    pattern = r"\b(\d{0,2}52\.)\s*(2\d\d-)\s*(\d+)"
 
     # \1\2\3 puts the three pieces back together with nothing between them
     return re.sub(pattern, r"\1\2\3", text)

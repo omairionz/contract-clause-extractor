@@ -8,6 +8,17 @@ import os
 
 from src.models import MergedClause
 
+# The digits before the period say which rulebook a clause comes from
+SOURCES = {
+    "52": "FAR",
+    "252": "DFARS",   # Defense
+    "352": "HHSAR",   # Health and Human Services
+    "552": "GSAR",    # General Services Administration
+    "852": "VAAR",    # Veterans Affairs
+    "1852": "NFS",    # NASA
+    "3052": "HSAR",   # Homeland Security
+}
+
 # The order the statuses appear in. Double-Check comes first, because a person has to act on it.
 STATUS_ORDER = ["Double-Check", "Applies", "Only Referenced"]
 
@@ -29,7 +40,7 @@ def build_rows(clauses: list[MergedClause]):
             "Title": clause.title or "Not found",
             "Version": clause.date or "Not found",
             "Alternate or deviation": clause.alternate_or_deviation or "",
-            "Source": "DFARS" if clause.number.startswith("252.") else "FAR",
+            "Source": SOURCES.get(clause.number.split(".")[0], "Agency supplement"),
             "Status": clause.status,
             "Listed in": "; ".join(clause.listed_in),
             "Mentioned in": "; ".join(clause.mentioned_in),
@@ -80,13 +91,3 @@ def export_clauses(clauses: list[MergedClause], output_folder: str):
     save_markdown(rows, os.path.join(output_folder, "clauses.md"), name)
     print(f"Saved {len(rows)} clauses to {output_folder}")
 
-
-
-# Temporary check: exports both solicitations. Delete it when cli.py is done.
-if __name__ == "__main__":
-    from src.extract import find_clauses, merge_clauses
-    from src.pdf_text import load_documents
-
-    for name in ("abmc", "deployment-solutions"):
-        pages = load_documents(f"input/{name}")
-        export_clauses(merge_clauses(find_clauses(pages)), f"output/{name}")

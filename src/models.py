@@ -9,7 +9,7 @@ class ClauseReference(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # REQUIRED
-    number: str = Field(pattern=r"^(252|52)\.2\d\d-\d+$")
+    number: str = Field(pattern=r"^\d{0,2}52\.2\d\d-\d+$")
     file_name: str
     page: int = Field(ge=1)
 

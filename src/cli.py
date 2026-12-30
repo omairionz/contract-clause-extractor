@@ -1,0 +1,98 @@
+# cli.py
+
+# Runs the whole tool on one solicitation folder using one command
+# python -m src.cli input/abmc
+
+import argparse
+import os
+import re
+import sys
+
+from src.export import export_clauses
+from src.extract import find_clauses, merge_clauses
+from src.pdf_text import load_documents
+
+# A solicitation number, like "74330222R0033" or "HT003826RE001":
+# [A-Z0-9]{6}    the contracting office, like "743302"
+# \d{2}          the fiscal year, like "22"
+# [BQR]          the type: B = invitation for bids, Q = request for quotes, R = request for proposals
+# [A-Z0-9]{4,8}  the serial number, like "0033"
+# -?             a hyphen is allowed between the parts
+SOLICITATION_NUMBER_PATTERN = r"\b[A-Z0-9]{6}-?\d{2}-?[BQR]-?[A-Z0-9]{4,8}\b"
+
+
+
+# Reads what was typed on the command line, then runs the tool
+def main():
+    parser = argparse.ArgumentParser(description="Find every FAR and DFARS clause in a solicitation.")
+    parser.add_argument("folder", help="the folder holding one solicitation's PDFs, like input/abmc")
+    folder = parser.parse_args().folder
+
+    # "input/abmc/" -> "input/abmc" -> "abmc", so results go to output/abmc
+    name = os.path.basename(os.path.normpath(folder))
+
+    try:
+        process_folder(folder, os.path.join("output", name))
+    except ValueError as error:
+        sys.exit(f"ERROR: {error}")  # prints the message and stops, without a long traceback
+
+
+
+# Returns the solicitation numbers these files belong to.
+# A number counts only if it's on at least half of a file's pages, like a page header.
+# That way, one passing reference to another solicitation is ignored.
+def find_solicitation_numbers(pages: list[dict]):
+    page_totals = {}    # file name -> how many pages it has
+    number_totals = {}  # (file name, number) -> how many pages the number is on
+
+    for page in pages:
+        file_name = page["file_name"]
+        page_totals[file_name] = page_totals.get(file_name, 0) + 1
+
+        # set() removes repeats, so each number counts once per page
+        for number in set(re.findall(SOLICITATION_NUMBER_PATTERN, page["page_content"])):
+            number = number.replace("-", "")
+            key = (file_name, number)
+            number_totals[key] = number_totals.get(key, 0) + 1
+
+    return {
+        number
+        for (file_name, number), total in number_totals.items()
+        if total >= page_totals[file_name] / 2
+    }
+
+
+# Returns the files in the folder that the tool can't read, so nothing is skipped silently
+def list_skipped_files(input_folder: str):
+    return [
+        name for name in sorted(os.listdir(input_folder))
+        if not name.lower().endswith(".pdf")
+    ]
+
+
+# Runs every step on one folder. ValueError means "stop, and tell the user why".
+def process_folder(input_folder: str, output_folder: str):
+    if not os.path.isdir(input_folder):
+        raise ValueError(f"There is no folder called {input_folder}")
+
+    for name in list_skipped_files(input_folder):
+        print(f"WARNING: skipped {name}, because only PDFs can be read")
+
+    pages = load_documents(input_folder)
+    if not pages:
+        raise ValueError(f"There are no PDFs in {input_folder}")
+
+    numbers = find_solicitation_numbers(pages)
+    if len(numbers) > 1:
+        raise ValueError(
+            f"These files look like {len(numbers)} different solicitations: "
+            f"{', '.join(sorted(numbers))}. Put each one in its own folder."
+        )
+
+    clauses = merge_clauses(find_clauses(pages))
+    export_clauses(clauses, output_folder)
+    return clauses
+
+
+if __name__ == "__main__":
+    main()
