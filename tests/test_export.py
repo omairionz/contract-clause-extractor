@@ -57,3 +57,20 @@ def test_markdown_has_disclaimer(tmp_path):
     export_clauses([make_merged("52.204-21")], str(tmp_path))
     text = (tmp_path / "clauses.md").read_text(encoding="utf-8")
     assert "not legal advice" in text
+
+
+# Each clause names the rulebook it comes from
+def test_source_names():
+    rows = build_rows([
+        make_merged("52.204-21"),
+        make_merged("252.204-7012"),
+        make_merged("352.211-3"),
+        make_merged("452.204-70"),
+    ])
+    sources = {row["Clause"]: row["Source"] for row in rows}
+    assert sources == {
+        "52.204-21": "FAR",
+        "252.204-7012": "DFARS",
+        "352.211-3": "HHSAR",
+        "452.204-70": "Agency supplement",
+    }

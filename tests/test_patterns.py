@@ -8,6 +8,7 @@ from src.patterns import (
     list_clause_dates,
     list_clause_numbers,
     list_clause_titles,
+    list_clause_prefixes
 )
 
 
@@ -29,10 +30,10 @@ def test_regulation_section():
     assert result == []
 
     
-# 552 is a GSA clause, which version 1 doesn't cover
-def test_extraneous_clauses():
+# 552 is a GSA clause, and agency clauses are now covered
+def test_agency_clauses():
     result = list_clause_numbers("552.204-9")
-    assert result == []
+    assert result == ["552.204-9"]
 
 # Both date styles come out written the same way
 def test_dates_are_written_the_same_way():
@@ -80,3 +81,26 @@ def test_build_clause_table():
         "date": "Feb 2026",
         "alternate_or_deviation": "Deviation",
     }]
+
+# The checkbox landed on the line below its clause number
+def test_box_on_next_line():
+    text = "52.207-6 SOLICITATION OF OFFERS AUG 2024\n☐\nSMALL BUSINESS TEAMING"
+    assert list_clause_prefixes(text) == ["☐"]
+
+
+# The second box belongs to 52.209-12, so 52.207-6 must not take it
+def test_box_belongs_to_next_clause():
+    text = "52.207-6 SOLICITATION AUG 2024\n☒ 52.209-12 TAX MATTERS OCT 2025"
+    assert list_clause_prefixes(text) == ["", "☒"]
+
+
+# The label wrapped onto the second line of the table row
+def test_wrapped_labels():
+    text = "52.204-7 REGISTRATION, WITH NOV 2025\nAlt I ALTERNATE I (DEVIATION)"
+    assert list_clause_alternates_or_deviations(text) == ["Alternate I; Deviation"]
+
+
+# "DEVIATIONS" here is part of the title, not a label
+def test_deviations_in_title():
+    text = "52.252-6 AUTHORIZED DEVIATIONS IN CLAUSES NOV 2020"
+    assert list_clause_alternates_or_deviations(text) == [None]
