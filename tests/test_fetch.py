@@ -58,9 +58,28 @@ def test_reserved_clause():
 
 # When the file doesn't exist, the result is None instead of a crash.
 # monkeypatch swaps in a pretend download for this one test.
-def test_missing_file(monkeypatch):
+def test_missing_file(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)  # work in an empty folder, so your real cache isn't used
     monkeypatch.setattr(fetch, "download_file", lambda url: None)
     assert fetch_clause("52.204-91") is None
+
+
+# Asking for the same clause twice only downloads it once
+def test_second_time_uses_cache(monkeypatch, tmp_path):
+    downloads = []
+
+    def pretend_download(url):
+        downloads.append(url)
+        return FAKE_FILE
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(fetch, "download_file", pretend_download)
+
+    first = fetch_clause("52.204-21")
+    second = fetch_clause("52.204-21")
+
+    assert first == second
+    assert len(downloads) == 1
 
 
 # Links without words show their address, so no information is lost
