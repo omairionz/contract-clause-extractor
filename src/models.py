@@ -31,3 +31,13 @@ class MergedClause(BaseModel):
 
     listed_in: list[str]     # places it was labeled Applies or Double-Check
     mentioned_in: list[str]  # places it was only mentioned
+
+# The official published version of one clause
+class OfficialClause(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    number: str
+    title: str
+    date: str | None  # None when the official file has no date
+    text: str
+    url: str          # where the text came from, so a person can check it
