@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 import requests
 
+from src.cache import read_cache, save_cache
 from src.models import OfficialClause
 
 # The digits before the period pick the rulebook, and each rulebook has its own folder
@@ -74,15 +75,21 @@ def parse_clause(content: bytes, number: str, url: str):
     return OfficialClause(number=number, title=title, date=date, text=text, url=url)
 
 
-# Combines the three steps. Returns None if there is not official text for the clause.
+# Combines the steps. Returns None if there is no official text for the clause.
 def fetch_clause(number: str):
     url = build_url(number)
     if url is None:
         return None
 
-    content = download_file(url)
+    # Use the saved copy if there is one. Otherwise download the file and save it.
+    name = f"{number}.dita"
+    content = read_cache(name)
+
     if content is None:
-        return None
+        content = download_file(url)
+        if content is None:
+            return None
+        save_cache(name, content)
 
     return parse_clause(content, number, url)
 
