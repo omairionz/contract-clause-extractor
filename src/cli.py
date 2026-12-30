@@ -7,10 +7,12 @@ import argparse
 import os
 import re
 import sys
+import requests
 
 from src.export import export_clauses
 from src.extract import find_clauses, merge_clauses
 from src.pdf_text import load_documents
+from src.versions import check_versions
 
 # A solicitation number, like "74330222R0033" or "HT003826RE001":
 # [A-Z0-9]{6}    the contracting office, like "743302"
@@ -90,6 +92,18 @@ def process_folder(input_folder: str, output_folder: str):
         )
 
     clauses = merge_clauses(find_clauses(pages))
+    
+    # If the internet is down, the tool still saves its results, just without version checks
+    print("Checking versions. The first run can take a minute or so...")
+    try:
+        clauses = check_versions(clauses)
+    except requests.RequestException:
+        print("WARNING: couldn't reach the official clause files, so versions weren't checked")
+
+    for label in ("Same version", "Different version", "Not available"):
+        total = sum(1 for clause in clauses if clause.version_check == label)
+        print(f"  {label}: {total}")
+
     export_clauses(clauses, output_folder)
     return clauses
 

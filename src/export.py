@@ -40,6 +40,8 @@ def build_rows(clauses: list[MergedClause]):
             "Title": clause.title or "Not found",
             "Version": clause.date or "Not found",
             "Alternate or deviation": clause.alternate_or_deviation or "",
+            "Official version": clause.official_date or "",
+            "Version check": clause.version_check,
             "Source": SOURCES.get(clause.number.split(".")[0], "Agency supplement"),
             "Status": clause.status,
             "Listed in": "; ".join(clause.listed_in),

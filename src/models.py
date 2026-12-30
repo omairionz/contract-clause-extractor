@@ -31,6 +31,12 @@ class MergedClause(BaseModel):
 
     listed_in: list[str]     # places it was labeled Applies or Double-Check
     mentioned_in: list[str]  # places it was only mentioned
+    
+    # Filled in later by versions.py
+    official_date: str | None = None
+    version_check: Literal[
+        "Same version", "Different version", "Not available", "Not checked"
+    ] = "Not checked"
 
 # The official published version of one clause
 class OfficialClause(BaseModel):
