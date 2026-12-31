@@ -12,6 +12,10 @@ def compare_versions(clause: MergedClause, official: OfficialClause | None):
     if official is None:
         return "Not available"
 
+    # Without a date in the solicitation, there's nothing to compare
+    if clause.date is None:
+        return "Not checked"
+
     # A deviation means the agency changed the wording, even if the dates match
     if "Deviation" in (clause.alternate_or_deviation or ""):
         return "Different version"

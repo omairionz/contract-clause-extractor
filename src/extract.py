@@ -18,9 +18,17 @@ SELECTED_PATTERN = r"[\[_\s]*[Xx☒☑✓✔][\]_\s]"
 # A plain list number and nothing else, like "(3)"
 LIST_NUMBER_PATTERN = r"\(\d+\)"
 
+# Box 27a on Standard Form 1449, the first page of many solicitations.
+# When it's checked, the clauses named in it apply, even though the form gives no dates.
+FORM_BOX_TEXT = "27a. SOLICITATION INCORPORATES BY REFERENCE"
+
 
 # Decides whether a clause applies, is only referenced, or needs a double-check
 def label_clause(prefix: str, date: str | None):
+    # On some forms the X is a picture, so the text can't prove whether the box is checked
+    if FORM_BOX_TEXT in prefix:
+        return "Double-Check"
+    
     if date is None:
         return "Only Referenced"
 
@@ -80,10 +88,20 @@ def merge_clauses(clauses: list[ClauseReference]):
     listed = {}    # Applies or Double-Check, grouped by number + date + alternate/deviation
     mentions = {}  # Only Referenced, grouped by number only, because mentions rarely give a version
 
+    # Clauses that are listed with a date somewhere in the solicitation
+    dated_numbers = {
+        clause.number for clause in clauses
+        if clause.status != "Only Referenced" and clause.date
+    }
+
     # Step 1: sort every record into a group.
     # setdefault gets the group's list, or starts an empty one if the group is new.
     for clause in clauses:
-        if clause.status == "Only Referenced":
+        # Box 27a gives no date. If the clause is listed with a date somewhere else,
+        # that record is better, so the form only counts as a mention.
+        has_better_record = clause.date is None and clause.number in dated_numbers
+
+        if clause.status == "Only Referenced" or has_better_record:
             mentions.setdefault(clause.number, []).append(clause)
         else:
             version = (clause.number, clause.date, clause.alternate_or_deviation)
