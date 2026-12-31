@@ -1,0 +1,90 @@
+# high_impact_clauses.yaml
+# The clauses that can stop a company from winning, grouped by how they stop it.
+#
+# number:       the clause's current number
+# old_numbers:  numbers this clause used before, which older solicitations still print
+# check:        what a BD director should check before bidding
+
+"1 - Bid rejected":
+  - number: "52.212-1"
+    check: "Follow every submission instruction, and submit on time. Late or incomplete offers can be excluded."
+  - number: "52.214-3"
+    check: "Acknowledge every amendment in writing before bids are due."
+  - number: "52.215-1"
+    check: "Follow every submission instruction, acknowledge every amendment, and submit on time."
+  - number: "52.228-1"
+    check: "Can you get a bid guarantee, such as a bid bond, in the right form and amount before bids open?"
+  - number: "52.240-90"
+    old_numbers: ["52.204-24", "52.204-26"]
+    check: "Complete the representations about banned products and suppliers, such as Huawei and ZTE."
+  - number: "52.211-6"  # only in older solicitations
+    check: "If you offer an 'equal' product, prove it meets every key feature listed in the solicitation."
+  - number: "252.227-7992"
+    old_numbers: ["252.227-7017"]
+    check: "List any technical data or software you want to restrict, and sign it. Leaving it out can make your offer ineligible."
+
+"2 - Not eligible":
+  - number: "52.204-7"
+    check: "Is your SAM registration active now, and will it still be active at award?"
+  - number: "52.204-8"
+    check: "Are your yearly representations and certifications in SAM complete, current, and true?"
+  - number: "52.212-3"
+    check: "Are your yearly representations and certifications in SAM complete, current, and true?"
+  - number: "52.209-5"
+    check: "Any debarments, convictions, unpaid federal taxes, or recent contract defaults to disclose?"
+  - number: "52.209-7"
+    check: "Over $10 million in active federal contracts and grants? If so, is your responsibility record current?"
+  - number: "52.209-11"
+    check: "Any unpaid federal taxes, or a recent federal felony conviction? Corporations with either can be barred from award."
+  - number: "52.219-1"
+    check: "Are you small under this solicitation's NAICS code, and is your status correct in SAM?"
+  - number: "52.219-3"
+    check: "Only HUBZone small businesses can win. Are you certified?"
+  - number: "52.219-6"
+    check: "Only small businesses can win. Are you small under this solicitation's NAICS code?"
+  - number: "52.219-14"
+    check: "Can your team stay under the limit on paying subcontractors? For most services, it's 50 percent."
+  - number: "52.219-18"
+    check: "Only 8(a) companies can win. Are you in the program and eligible today?"
+  - number: "52.219-27"
+    check: "Only service-disabled veteran-owned small businesses can win. Are you certified by the SBA?"
+  - number: "52.219-29"
+    check: "Only economically disadvantaged women-owned small businesses can win. Are you certified?"
+  - number: "52.219-30"
+    check: "Only women-owned small businesses can win. Are you certified?"
+  - number: "52.219-33"
+    check: "Selling a product you don't make? It usually has to come from a small business that makes it in the U.S."
+  - number: "52.225-2"
+    check: "Where are your products made? List every one that doesn't count as domestic."
+  - number: "52.225-6"
+    check: "Are your products made in the U.S. or an approved trade agreement country?"
+  - number: "52.240-91"
+    old_numbers: ["52.204-23", "52.204-25"]
+    check: "Do you or your suppliers use banned products, such as Huawei, ZTE, or Kaspersky?"
+  - number: "52.240-92"
+    old_numbers: ["52.204-2"]
+    check: "The work involves classified information. Do you have the facility and staff clearances it requires?"
+  - number: "52.240-93"
+    old_numbers: ["52.204-21"]
+    check: "Do your systems meet the basic security controls for federal contract information?"
+  - number: "252.204-7012"
+    check: "Do your systems meet NIST SP 800-171, and can you report a cyber incident within 72 hours?"
+  - number: "252.204-7021"
+    check: "Can you keep the required CMMC level for the whole contract? Check your subcontractors too."
+  - number: "252.204-7025"
+    check: "Find the CMMC level listed here. Without it on record at award, you can't win."
+  - number: "252.240-7997"
+    old_numbers: ["252.204-7020"]
+    check: "Are you ready for DoD to assess your NIST SP 800-171 security?"
+
+"3 - Lose on price or score":
+  - number: "52.212-2"
+    check: "What factors will they score, and which matter most? Build your offer around them."
+  - number: "52.217-5"
+    check: "Price every option year carefully, because the options count toward your total price."
+  - number: "52.219-9"
+    check: "Large businesses only: a subcontracting plan is required to win. Small businesses can skip this."
+  - number: "52.222-6"
+    check: "Construction work: does your price cover the wages and benefits in the wage determination?"
+  - number: "52.222-41"
+    check: "Service work: does your price cover the wages and benefits in the wage determination?"
