@@ -15,6 +15,7 @@ from langchain_core.exceptions import OutputParserException
 from src.cache import read_cache, save_cache
 from src.fetch import fetch_clause
 from src.models import ClauseSummary, MergedClause, OfficialClause
+from src.full_text import find_full_text
 
 MODEL_NAME = "claude-opus-5-6"
 PROMPT_PATH = "config/summarize_clause.md"
@@ -78,32 +79,45 @@ def get_summary(clause: OfficialClause, model):
     return summary
 
 
-# Explains one clause from the solicitation, and says so when the wording may be different
-def explain_clause(clause: MergedClause, model):
+# Picks the best text to explain, and a note telling the reader where it came from.
+# The solicitation's own wording comes first, because that's what the company would agree to.
+def choose_text(clause: MergedClause, texts: list[str]):
+    full_text = find_full_text(texts, clause)
+    if full_text is not None:
+        source = OfficialClause(
+            number=clause.number, title=clause.title or "", date=clause.date, text=full_text, url="solicitation"
+        )
+        return source, "Based on this solicitation's own wording. "
+
     official = fetch_clause(clause.number)
-    if official is None:
-        return clause.model_copy(update={"summary": "No official text found. Read this clause in the solicitation."})
+    if official is None or clause.version_check == "Same version":
+        return official, ""
+
+    return official, f"Based on the {official.date} official version. This solicitation's wording may differ. "
+
+
+# Explains one clause from the solicitation
+def explain_clause(clause: MergedClause, texts: list[str], model):
+    source, note = choose_text(clause, texts)
+    if source is None:
+        return clause.model_copy(update={"summary": "No text found to explain. Look this clause up before bidding."})
 
     print(f"  Explaining {clause.number}...")
     try:
-        summary = get_summary(official, model)
+        summary = get_summary(source, model)
     except (APIError, OutputParserException) as error:
         print(f"WARNING: couldn't explain {clause.number}: {error}")
         summary = None
 
     if summary is None:
-        return clause.model_copy(update={"summary": "No summary. Read this clause in the solicitation."})
+        return clause.model_copy(update={"summary": "No summary. Read this clause yourself before bidding."})
 
-    text = summary.summary
-    if clause.version_check != "Same version":
-        text = f"Based on the {official.date} official version. This solicitation's wording may differ. {text}"
-
-    return clause.model_copy(update={"summary": text, "actions": summary.actions})
+    return clause.model_copy(update={"summary": note + summary.summary, "actions": summary.actions})
 
 
 # Explains every clause that has a gate, and leaves the rest as they are
-def add_summaries(clauses: list[MergedClause], model):
-    return [explain_clause(clause, model) if clause.gate else clause for clause in clauses]
+def add_summaries(clauses: list[MergedClause], texts: list[str], model):
+    return [explain_clause(clause, texts, model) if clause.gate else clause for clause in clauses]
 
 
 if __name__ == "__main__":

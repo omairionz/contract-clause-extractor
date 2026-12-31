@@ -15,6 +15,7 @@ from src.pdf_text import load_documents
 from src.versions import check_versions
 from src.risk import add_gates, load_high_impact
 from src.summarize import add_summaries, make_model
+from src.full_text import join_pages
 
 # A solicitation number, like "74330222R0033" or "HT003826RE001":
 # [A-Z0-9]{6}    the contracting office, like "743302"
@@ -103,11 +104,11 @@ def process_folder(input_folder: str, output_folder: str, explain: bool = False)
     
     # If the internet is down, the tool still saves its results, just without version checks
     print("Checking versions. The first run can take a minute or so...")
-    
+
     try:
         clauses = check_versions(clauses)
         if explain:
-            clauses = add_summaries(clauses, model)
+            clauses = add_summaries(clauses, join_pages(pages), model)
     except requests.RequestException:
         print("WARNING: couldn't reach the official clause files, so some steps were skipped")
 
