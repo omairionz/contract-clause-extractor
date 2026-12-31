@@ -13,6 +13,7 @@ from src.export import export_clauses
 from src.extract import find_clauses, merge_clauses
 from src.pdf_text import load_documents
 from src.versions import check_versions
+from src.risk import add_gates, load_high_impact
 
 # A solicitation number, like "74330222R0033" or "HT003826RE001":
 # [A-Z0-9]{6}    the contracting office, like "743302"
@@ -92,6 +93,7 @@ def process_folder(input_folder: str, output_folder: str):
         )
 
     clauses = merge_clauses(find_clauses(pages))
+    clauses = add_gates(clauses, load_high_impact())
     
     # If the internet is down, the tool still saves its results, just without version checks
     print("Checking versions. The first run can take a minute or so...")
@@ -104,6 +106,12 @@ def process_folder(input_folder: str, output_folder: str):
         total = sum(1 for clause in clauses if clause.version_check == label)
         print(f"  {label}: {total}")
 
+    # Lists the clauses in each gate, so the biggest risks show up right away
+    print("Clauses that can stop you from winning:")
+    for gate in sorted({clause.gate for clause in clauses if clause.gate}):
+        numbers = sorted({clause.number for clause in clauses if clause.gate == gate})
+        print(f"  {gate}: {', '.join(numbers)}")
+        
     export_clauses(clauses, output_folder)
     return clauses
 

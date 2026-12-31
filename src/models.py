@@ -38,6 +38,10 @@ class MergedClause(BaseModel):
         "Same version", "Different version", "Not available", "Not checked"
     ] = "Not checked"
 
+    # Filled in later by risk.py, only for clauses on the high-impact list
+    gate: str | None = None
+    check: str | None = None
+
 # The official published version of one clause
 class OfficialClause(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -47,3 +51,12 @@ class OfficialClause(BaseModel):
     date: str | None  # None when the official file has no date
     text: str
     url: str          # where the text came from, so a person can check it
+
+# One entry in config/high_impact_clauses.yaml
+class HighImpactClause(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    number: str = Field(pattern=r"^\d{0,2}52\.2\d\d-\d+$")
+    old_numbers: list[str] = []
+    gate: str
+    check: str

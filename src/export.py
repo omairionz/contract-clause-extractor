@@ -24,11 +24,12 @@ STATUS_ORDER = ["Double-Check", "Applies", "Only Referenced"]
 
 DISCLAIMER = "Decision support only, not legal advice. Verify every clause against the solicitation."
 
-# Returns the value used to sort a clause: status first, then number
+# Returns the value used to sort a clause: gate first, then status, then number.
+# Clauses without a gate use "9", so they come after gates 1, 2, and 3.
 # Example: "52.204-21" becomes [52, 204, 21], so 52.204-9 comes before 52.204-21
 def sort_key(clause: MergedClause):
     number_parts = [int(part) for part in clause.number.replace("-", ".").split(".")]
-    return STATUS_ORDER.index(clause.status), number_parts
+    return clause.gate or "9", STATUS_ORDER.index(clause.status), number_parts
 
 # Turns clauses into sorted rows
 def build_rows(clauses: list[MergedClause]):
@@ -38,6 +39,8 @@ def build_rows(clauses: list[MergedClause]):
         rows.append({
             "Clause": clause.number,
             "Title": clause.title or "Not found",
+            "Gate": clause.gate or "",
+            "What to check": clause.check or "",
             "Version": clause.date or "Not found",
             "Alternate or deviation": clause.alternate_or_deviation or "",
             "Official version": clause.official_date or "",
