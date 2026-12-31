@@ -1,7 +1,7 @@
 # test_full_text.py
 # Checks that a clause's complete wording is found, and that lists of numbers aren't mistaken for it.
 
-from src.full_text import find_full_text, join_pages
+from src.full_text import combine_repeats, find_full_text, join_pages
 from src.models import MergedClause
 
 FULL_TEXT = "52.212-1 Instructions to Offerors (Feb 2026)\nHold prices for 180 days.\n(End of provision)"
@@ -44,3 +44,16 @@ def test_page_headers_are_removed():
         for number, word in [(1, "one"), (2, "two"), (3, "three")]
     ]
     assert join_pages(pages) == ["Text one\nText two\nText three"]
+
+# The same heading printed with and without "(Deviation)" is one clause
+def test_repeated_heading_is_combined():
+    plain = make_clause()
+    labeled = plain.model_copy(update={"alternate_or_deviation": "Deviation"})
+    assert combine_repeats([labeled, plain], [FULL_TEXT]) == [labeled]
+
+
+# Two versions in a list are really two versions, so both stay
+def test_listed_versions_are_not_combined():
+    plain = make_clause()
+    labeled = plain.model_copy(update={"alternate_or_deviation": "Alternate I"})
+    assert len(combine_repeats([labeled, plain], ["52.212-1 Instructions Feb 2026"])) == 2
