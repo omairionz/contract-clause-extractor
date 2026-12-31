@@ -15,7 +15,7 @@ from src.pdf_text import load_documents
 from src.versions import check_versions
 from src.risk import add_gates, load_high_impact
 from src.summarize import add_summaries, make_model
-from src.full_text import join_pages
+from src.full_text import combine_repeats, join_pages
 
 # A solicitation number, like "74330222R0033" or "HT003826RE001":
 # [A-Z0-9]{6}    the contracting office, like "743302"
@@ -42,6 +42,8 @@ def main():
         process_folder(folder, os.path.join("output", name), arguments.explain)
     except ValueError as error:
         sys.exit(f"ERROR: {error}")  # prints the message and stops, without a long traceback
+    except PermissionError as error:
+        sys.exit(f"ERROR: couldn't save {error.filename}. If it's open in Excel, close it and run this again.")
 
 
 
@@ -99,7 +101,9 @@ def process_folder(input_folder: str, output_folder: str, explain: bool = False)
     # Made before the slow steps, so a missing API key stops the tool right away
     model = make_model() if explain else None
 
-    clauses = merge_clauses(find_clauses(pages))
+    texts = join_pages(pages)
+    clauses = combine_repeats(merge_clauses(find_clauses(pages)), texts)
+
     clauses = add_gates(clauses, load_high_impact())
     
     # If the internet is down, the tool still saves its results, just without version checks
@@ -108,7 +112,7 @@ def process_folder(input_folder: str, output_folder: str, explain: bool = False)
     try:
         clauses = check_versions(clauses)
         if explain:
-            clauses = add_summaries(clauses, join_pages(pages), model)
+            clauses = add_summaries(clauses, texts, model)
     except requests.RequestException:
         print("WARNING: couldn't reach the official clause files, so some steps were skipped")
 

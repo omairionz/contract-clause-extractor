@@ -74,3 +74,25 @@ def find_full_text(texts: list[str], clause: MergedClause):
                 return found
 
     return None
+
+
+# Some solicitations print a clause's heading twice, once with "(Deviation)" and once without,
+# which looks like two versions. When both lead to the same text, keep only the labeled one.
+def combine_repeats(clauses: list[MergedClause], texts: list[str]):
+    labeled = {(clause.number, clause.date): clause for clause in clauses if clause.alternate_or_deviation}
+    kept = []
+
+    for clause in clauses:
+        twin = labeled.get((clause.number, clause.date))
+
+        is_repeat = (
+            twin is not None
+            and not clause.alternate_or_deviation
+            and clause.listed_in == twin.listed_in  # both headings are on the same page
+            and find_full_text(texts, clause) is not None
+        )
+
+        if not is_repeat:
+            kept.append(clause)
+
+    return kept
