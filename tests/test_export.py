@@ -74,3 +74,13 @@ def test_source_names():
         "352.211-3": "HHSAR",
         "452.204-70": "Agency supplement",
     }
+
+# Actions are numbered, one per line in Excel. A line break would break a Markdown table,
+# so it becomes <br> there.
+def test_actions_are_numbered(tmp_path):
+    clause = make_merged("52.204-7").model_copy(update={"actions": ["Register in SAM.", "Stay registered."]})
+    assert build_rows([clause])[0]["Actions"] == "1. Register in SAM.\n2. Stay registered."
+
+    export_clauses([clause], str(tmp_path / "test"))
+    markdown = (tmp_path / "test" / "clauses.md").read_text(encoding="utf-8")
+    assert "1. Register in SAM.<br>2. Stay registered." in markdown
