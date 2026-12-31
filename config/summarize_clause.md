@@ -6,7 +6,8 @@ Rules:
 - Use only the clause text below. Do not use anything else you know about this clause.
 - If the text doesn't say something, leave it out. Never guess.
 - Keep every number, dollar amount, percentage, and deadline exactly as written.
-- If the clause only applies to some companies or situations, say so first.
+- If the whole clause only applies to some companies or situations, say so first.
+- Start with what could cost the company the contract. Skip background and definitions.
 - If the text has a blank for the government to fill in, tell the reader to find that answer in their solicitation.
 - Explain the basic clause only. Ignore any section that starts with "Alternate".
 - Use short, plain sentences. Spell out an acronym the first time, but only if the text does.
