@@ -4,7 +4,7 @@
 
 from src import summarize
 from src.models import ClauseSummary, MergedClause, OfficialClause
-from src.summarize import add_summaries, build_prompt, get_summary, is_real_quote, summarize_clause
+from src.summarize import add_summaries, build_prompt, choose_text, get_summary, is_real_quote, summarize_clause
 
 CLAUSE = OfficialClause(
     number="52.204-21",
@@ -92,7 +92,7 @@ def test_only_gate_clauses_are_explained(monkeypatch):
     monkeypatch.setattr(summarize, "fetch_clause", lambda number: CLAUSE)
     monkeypatch.setattr(summarize, "get_summary", lambda clause, model: model.invoke(""))
 
-    result = add_summaries([make_clause(), make_clause(gate=None)], model)
+    result = add_summaries([make_clause(), make_clause(gate=None)], [], model)
 
     assert result[0].summary == "Control who can log in."
     assert result[1].summary is None
@@ -104,7 +104,7 @@ def test_different_version_gets_a_warning(monkeypatch):
     monkeypatch.setattr(summarize, "fetch_clause", lambda number: CLAUSE)
     monkeypatch.setattr(summarize, "get_summary", lambda clause, model: model.invoke(""))
 
-    clause = add_summaries([make_clause(version_check="Different version")], PretendModel())[0]
+    clause = add_summaries([make_clause(version_check="Different version")], [], PretendModel())[0]
     assert clause.summary.startswith("Based on the Nov 2021 official version.")
 
 
@@ -112,6 +112,16 @@ def test_different_version_gets_a_warning(monkeypatch):
 def test_no_official_text_is_not_explained(monkeypatch):
     model = PretendModel()
     monkeypatch.setattr(summarize, "fetch_clause", lambda number: None)
-    clause = add_summaries([make_clause()], model)[0]
-    assert clause.summary.startswith("No official text found")
+    clause = add_summaries([make_clause()], [], model)[0]
+    assert clause.summary.startswith("No text found")
     assert model.calls == 0
+
+# The solicitation's own wording is used even when there's an official version
+def test_solicitation_wording_comes_first(monkeypatch):
+    monkeypatch.setattr(summarize, "fetch_clause", lambda number: CLAUSE)
+    text = "52.204-21 Basic Safeguarding (Nov 2021)\nHold prices for 180 days.\n(End of clause)"
+
+    source, note = choose_text(make_clause(version_check="Different version"), [text])
+
+    assert "180 days" in source.text
+    assert note == "Based on this solicitation's own wording. "
