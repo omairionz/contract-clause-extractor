@@ -103,3 +103,31 @@ def test_mentioned_only():
     assert len(result) == 1
     assert result[0].status == "Only Referenced"
     assert result[0].listed_in == []
+
+
+# Box 27a names clauses without a date, so a person needs to look
+def test_form_box_is_double_check():
+    prefix = "X27a. SOLICITATION INCORPORATES BY REFERENCE (FEDERAL ACQUISITION REGULATION) FAR"
+    assert label_clause(prefix, None) == "Double-Check"
+
+    # Box 27b is filled in at award, so it doesn't count
+    prefix = "27b. CONTRACT/PURCHASE ORDER INCORPORATES BY REFERENCE FAR"
+    assert label_clause(prefix, None) == "Only Referenced"
+
+
+# If the clause is also listed with a date, the form doesn't create a second row
+def test_dated_record_beats_form_box():
+    result = merge_clauses([
+        make_clause(1, "Double-Check", number="52.212-1", date=None),
+        make_clause(21, "Applies", number="52.212-1", date="Nov 2021"),
+    ])
+
+    assert len(result) == 1
+    assert result[0].status == "Applies"
+    assert result[0].mentioned_in == ["fake.pdf p. 1"]
+
+
+# If the form is the only place it's listed, it keeps its own row
+def test_form_box_alone_is_kept():
+    result = merge_clauses([make_clause(1, "Double-Check", number="52.212-1", date=None)])
+    assert result[0].status == "Double-Check"

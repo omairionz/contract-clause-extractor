@@ -66,3 +66,7 @@ def test_only_referenced_is_not_checked(monkeypatch):
     monkeypatch.setattr(versions, "fetch_clause", lambda number: make_official())
     clause = check_versions([make_clause(status="Only Referenced")])[0]
     assert clause.version_check == "Not checked"
+
+# Without a date in the solicitation, we can't say whether the versions match
+def test_no_date_in_solicitation():
+    assert compare_versions(make_clause(date=None), make_official()) == "Not checked"
