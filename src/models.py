@@ -41,6 +41,10 @@ class MergedClause(BaseModel):
     # Filled in later by risk.py, only for clauses on the high-impact list
     gate: str | None = None
     check: str | None = None
+    
+    # Filled in later by summarize.py, only when --explain is used
+    summary: str | None = None
+    actions: list[str] = []
 
 # The official published version of one clause
 class OfficialClause(BaseModel):
@@ -60,3 +64,12 @@ class HighImpactClause(BaseModel):
     old_numbers: list[str] = []
     gate: str
     check: str
+
+
+# What the AI has to return for one clause
+class ClauseSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    summary: str
+    actions: list[str]
+    quote: str  # copied from the clause, so the code can check that it's real

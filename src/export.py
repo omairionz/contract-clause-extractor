@@ -41,6 +41,9 @@ def build_rows(clauses: list[MergedClause]):
             "Title": clause.title or "Not found",
             "Gate": clause.gate or "",
             "What to check": clause.check or "",
+            "Summary": clause.summary or "",
+            # One numbered action per line, inside the same cell
+            "Actions": "\n".join(f"{i}. {action}" for i, action in enumerate(clause.actions, start=1)),
             "Version": clause.date or "Not found",
             "Alternate or deviation": clause.alternate_or_deviation or "",
             "Official version": clause.official_date or "",
@@ -74,8 +77,9 @@ def save_markdown(rows: list[dict], file_path: str, name: str):
     lines.append("|" + " --- |" * len(columns))
 
     for row in rows:
-        # A | inside a title would start a new column, so \| marks it as plain text
-        values = [row[column].replace("|", "\\|") for column in columns]
+        # A | inside a title would start a new column, so \| marks it as plain text.
+        # A line break would end the row, so <br> is used instead.
+        values = [row[column].replace("|", "\\|").replace("\n", "<br>") for column in columns]
         lines.append("| " + " | ".join(values) + " |")
 
     with open(file_path, "w", encoding="utf-8") as file:

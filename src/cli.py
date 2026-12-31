@@ -14,6 +14,7 @@ from src.extract import find_clauses, merge_clauses
 from src.pdf_text import load_documents
 from src.versions import check_versions
 from src.risk import add_gates, load_high_impact
+from src.summarize import add_summaries, make_model
 
 # A solicitation number, like "74330222R0033" or "HT003826RE001":
 # [A-Z0-9]{6}    the contracting office, like "743302"
@@ -29,13 +30,15 @@ SOLICITATION_NUMBER_PATTERN = r"\b[A-Z0-9]{6}-?\d{2}-?[BQR]-?[A-Z0-9]{4,8}\b"
 def main():
     parser = argparse.ArgumentParser(description="Find every FAR and DFARS clause in a solicitation.")
     parser.add_argument("folder", help="the folder holding one solicitation's PDFs, like input/abmc")
-    folder = parser.parse_args().folder
-
+    
+    parser.add_argument("--explain", action="store_true", help="use Claude to explain the gate clauses (costs money)")
+    arguments = parser.parse_args()
+    folder = arguments.folder
     # "input/abmc/" -> "input/abmc" -> "abmc", so results go to output/abmc
     name = os.path.basename(os.path.normpath(folder))
 
     try:
-        process_folder(folder, os.path.join("output", name))
+        process_folder(folder, os.path.join("output", name), arguments.explain)
     except ValueError as error:
         sys.exit(f"ERROR: {error}")  # prints the message and stops, without a long traceback
 
@@ -74,7 +77,7 @@ def list_skipped_files(input_folder: str):
 
 
 # Runs every step on one folder. ValueError means "stop, and tell the user why".
-def process_folder(input_folder: str, output_folder: str):
+def process_folder(input_folder: str, output_folder: str, explain: bool = False):
     if not os.path.isdir(input_folder):
         raise ValueError(f"There is no folder called {input_folder}")
 
@@ -91,16 +94,22 @@ def process_folder(input_folder: str, output_folder: str):
             f"These files look like {len(numbers)} different solicitations: "
             f"{', '.join(sorted(numbers))}. Put each one in its own folder."
         )
+    
+    # Made before the slow steps, so a missing API key stops the tool right away
+    model = make_model() if explain else None
 
     clauses = merge_clauses(find_clauses(pages))
     clauses = add_gates(clauses, load_high_impact())
     
     # If the internet is down, the tool still saves its results, just without version checks
     print("Checking versions. The first run can take a minute or so...")
+    
     try:
         clauses = check_versions(clauses)
+        if explain:
+            clauses = add_summaries(clauses, model)
     except requests.RequestException:
-        print("WARNING: couldn't reach the official clause files, so versions weren't checked")
+        print("WARNING: couldn't reach the official clause files, so some steps were skipped")
 
     for label in ("Same version", "Different version", "Not available"):
         total = sum(1 for clause in clauses if clause.version_check == label)
